@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine Surprise</title>
+  <style>
+    :root{
+      --bg1:#ffdde1;
+      --bg2:#fce7f3;
+      --accent:#ff6b9a;
+      --accent-2:#ff3b7a;
+      --text:#4b2b2b;
+    }
+
+    /* Page background and layout */
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      background: radial-gradient(circle at 10% 10%, rgba(255,255,255,0.6), transparent 8%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    .stage{
+      position:relative;
+      height:100vh;
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      gap:18px;
+      padding:40px;
+      box-sizing:border-box;
+    }
+
+    h1{
+      margin:0;
+      font-size:clamp(28px,4vw,48px);
+      letter-spacing:0.6px;
+      color:var(--accent-2);
+      text-shadow: 0 6px 20px rgba(255,107,154,0.12);
+    }
+
+    p.lead{
+      margin:0;
+      color:#6b3b50;
+      opacity:0.95;
+    }
+
+    /* Center card containing buttons */
+    .card{
+      position:relative;
+      width:min(720px,94%);
+      max-width:900px;
+      padding:28px;
+      border-radius:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.25));
+      box-shadow: 0 8px 40px rgba(90,30,50,0.08);
+      display:flex;
+      gap:20px;
+      align-items:center;
+      justify-content:center;
+      flex-wrap:wrap;
+      min-height:220px;
+      overflow:visible;
+    }
+
+    /* Buttons area */
+    .buttons{
+      position:relative;
+      width:100%;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:20px;
+    }
+
+    button.cta{
+      position:relative;
+      padding:14px 22px;
+      font-size:18px;
+      border-radius:999px;
+      border:0;
+      cursor:pointer;
+      user-select:none;
+      transition:transform .18s ease, box-shadow .18s ease;
+      box-shadow: 0 6px 18px rgba(230,80,120,0.14);
+      color:white;
+    }
+
+    button#choose{
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+    }
+
+    button#choose:active{ transform:translateY(2px) scale(.995); }
+
+    /* Elusive button — will move around */
+    button#elusive{
+      background:linear-gradient(180deg,#ffd1df,#ff98b5);
+      color:#7a2337;
+      font-weight:700;
+      box-shadow: 0 10px 22px rgba(255,80,140,0.1);
+      transition: transform .25s cubic-bezier(.2,.9,.28,1), left .25s ease, top .25s ease;
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+      z-index:5;
+    }
+
+    /* Make sure the elusive button still gets pointer events so we can detect hover, but block clicks via JS */
+    button#elusive.no-click {
+      cursor:crosshair;
+    }
+
+    /* Floating balloons */
+    .balloon {
+      position:absolute;
+      bottom:-20%;
+      width:60px;
+      height:80px;
+      border-radius:40% 40% 50% 50%;
+      opacity:0.95;
+      transform-origin:center bottom;
+      animation:floatUp linear infinite, sway ease-in-out infinite;
+      box-shadow: inset -6px -10px 18px rgba(255,255,255,0.18);
+    }
+    .balloon:after{
+      content:"";
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      top:88%;
+      width:2px;
+      height:90px;
+      background:rgba(120,50,50,0.18);
+    }
+
+    /* colors & different offsets */
+    .b1{ background:linear-gradient(180deg,#ff9db2,#ff6b9a); left:6%; animation-duration:12s; animation-delay:0s; width:56px; height:74px;}
+    .b2{ background:linear-gradient(180deg,#ffd98f,#ff9b6b); left:18%; animation-duration:14s; animation-delay:2s; width:48px; height:64px;}
+    .b3{ background:linear-gradient(180deg,#c9b6ff,#a07bff); left:74%; animation-duration:16s; animation-delay:1s; width:66px; height:86px;}
+    .b4{ background:linear-gradient(180deg,#a3ffe1,#68f4be); left:86%; animation-duration:13s; animation-delay:3s; width:52px; height:72px;}
+    .b5{ background:linear-gradient(180deg,#ffbfdc,#ff89c3); left:38%; animation-duration:18s; animation-delay:.8s; width:70px; height:92px;}
+
+    @keyframes floatUp{
+      0% { transform: translateY(0) }
+      100% { transform: translateY(-160vh) }
+    }
+    @keyframes sway{
+      0% { transform:translateX(0) rotate(-6deg) }
+      50% { transform:translateX(12px) rotate(6deg) }
+      100% { transform:translateX(0) rotate(-6deg) }
+    }
+
+    /* small hearts drifting in background */
+    .heart{
+      position:absolute;
+      width:18px;
+      height:18px;
+      transform:rotate(-45deg);
+      border-radius:3px;
+      background:var(--accent);
+      opacity:0.12;
+      box-shadow: 0 6px 14px rgba(255,107,154,0.06);
+      animation:heartRise linear infinite;
+      pointer-events:none;
+    }
+    .heart:after, .heart:before{
+      content:"";
+      position:absolute;
+      width:18px;
+      height:18px;
+      background:var(--accent);
+      border-radius:50%;
+    }
+    .heart:before{ top:-9px; left:0; }
+    .heart:after{ left:9px; top:0; }
+
+    @keyframes heartRise{
+      0%{ transform:translateY(20vh) scale(.6) rotate(-45deg); opacity:0 }
+      20%{ opacity:.16 }
+      100%{ transform:translateY(-120vh) scale(1.2) rotate(-45deg); opacity:0 }
+    }
+
+    /* popup message */
+    .popup{
+      position:fixed;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%) scale(0.8);
+      padding:22px 28px;
+      border-radius:14px;
+      background:linear-gradient(180deg, #fff, rgba(255,240,245,0.9));
+      box-shadow:0 20px 60px rgba(150,40,80,0.16);
+      display:none;
+      z-index:60;
+      text-align:center;
+    }
+    .popup.show{
+      display:block;
+      animation:pop .28s cubic-bezier(.2,.9,.28,1);
+    }
+    @keyframes pop{
+      0%{ transform:translate(-50%,-50%) scale(.75); opacity:0 }
+      60%{ transform:translate(-50%,-50%) scale(1.05); opacity:1 }
+      100%{ transform:translate(-50%,-50%) scale(1) }
+    }
+
+    .close{
+      margin-top:12px;
+      border:0;
+      background:transparent;
+      color:var(--accent-2);
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    /* Responsive */
+    @media (max-width:520px){
+      .card{ padding:18px; min-height:260px;}
+      .balloon{ display:none; } /* hide balloons on tiny screens for space */
+    }
+
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <h1>Happy Valentine's Day!</h1>
+    <p class="lead">A little playful page — try to catch the pink button if you can 💖</p>
+
+    <div class="card" id="card">
+      <!-- floating hearts (decorative) -->
+      <div class="heart" style="left:8%; top:70vh; animation-duration:9s; animation-delay:0s;"></div>
+      <div class="heart" style="left:28%; top:75vh; animation-duration:11s; animation-delay:1s; opacity:0.08;"></div>
+      <div class="heart" style="left:82%; top:78vh; animation-duration:13s; animation-delay:0.6s; opacity:0.07;"></div>
+
+      <div class="buttons" id="buttonsArea" aria-live="polite">
+        <!-- Elusive button: moves away on hover/touch and is purposely not clickable -->
+        <button id="elusive" class="no-click" aria-label="Elusive button (uncatchable)">
+          Catch me
+        </button>
+
+        <!-- Real button -->
+        <button id="choose" class="cta" aria-label="Choose button">
+          I choose you 💘
+        </button>
+      </div>
+    </div>
+
+    <!-- Balloons that float from bottom to top -->
+    <div class="balloon b1"></div>
+    <div class="balloon b2"></div>
+    <div class="balloon b3"></div>
+    <div class="balloon b4"></div>
+    <div class="balloon b5"></div>
+
+    <!-- Popup message -->
+    <div id="popup" class="popup" role="dialog" aria-modal="true" aria-hidden="true">
+      <h2 style="margin:0; color:var(--accent-2)">You made my day!</h2>
+      <p style="margin:8px 0 0 0">Thanks for being here — ❤️</p>
+      <button class="close" id="closePopup">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // Short helper
+    function rand(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+    // Elements
+    const stage = document.getElementById('stage');
+    const card = document.getElementById('card');
+    const elusive = document.getElementById('elusive');
+    const choose = document.getElementById('choose');
+    const popup = document.getElementById('popup');
+    const closePopup = document.getElementById('closePopup');
+
+    // Ensure elusive can't be "clicked" — block clicks reliably
+    elusive.addEventListener('click', function(e){
+      // prevent any default click behavior
+      e.preventDefault();
+      e.stopPropagation();
+      // give a playful bounce and move
+      playfulMove(elusive, true);
+      return false;
+    }, true);
+
+    // Prevent mousedown/touch from letting clicks "catch" it
+    elusive.addEventListener('mousedown', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      playfulMove(elusive);
+    }, true);
+
+    elusive.addEventListener('touchstart', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      playfulMove(elusive);
+    }, {passive:false});
+
+    // When the user hovers or moves pointer near, move the button away
+    elusive.addEventListener('mouseenter', function(){
+      playfulMove(elusive);
+    });
+
+    // Provide keyboard users something: if they try to focus, nudge it away
+    elusive.addEventListener('focus', function(){
+      playfulMove(elusive);
+    });
+
+    // Move the elusive button to a random position inside the buttons area
+    function playfulMove(el, quick){
+      const container = document.getElementById('buttonsArea');
+      const rect = container.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+
+      // compute safe bounds so the button stays visible
+      const padding = 8;
+      const maxLeft = Math.max(rect.width - elRect.width - padding, padding);
+      const maxTop = Math.max(rect.height - elRect.height - padding, padding);
+
+      // Random offsets
+      const left = rand(padding, Math.floor(maxLeft));
+      const top = rand(padding, Math.floor(maxTop));
+
+      // Set as absolute inside the container (container is positioned relative via card)
+      el.style.left = left + 'px';
+      el.style.top = top + 'px';
+
+      // small pop effect
+      el.style.transform = 'translateZ(0) scale(' + (quick ? 1.03 : 0.98) + ')';
+      setTimeout(()=> el.style.transform = '', 250);
+    }
+
+    // On load: place elusive inside the container at a random start
+    window.addEventListener('load', () => {
+      // make container positioned so absolute left/top inside works
+      const container = document.getElementById('buttonsArea');
+      container.style.position = 'relative';
+
+      // initial move
+      playfulMove(elusive);
+      // stagger a few automatic moves to tease the user
+      setTimeout(()=>playfulMove(elusive), 900);
+      setTimeout(()=>playfulMove(elusive), 2200);
+    });
+
+    // The real button: shows a popup message and spawns extra balloons
+    choose.addEventListener('click', function(){
+      popup.classList.add('show');
+      popup.setAttribute('aria-hidden', 'false');
+      spawnHeartsAndBalloons(12);
+    });
+
+    closePopup.addEventListener('click', function(){
+      popup.classList.remove('show');
+      popup.setAttribute('aria-hidden', 'true');
+    });
+
+    // Create extra floating hearts and balloons for fun
+    function spawnHeartsAndBalloons(n){
+      for(let i=0;i<n;i++){
+        // small heart
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.style.left = (rand(6,92)) + '%';
+        h.style.animationDuration = (rand(8,18)) + 's';
+        h.style.animationDelay = (Math.random()*1.2) + 's';
+        h.style.opacity = 0.14;
+        document.body.appendChild(h);
+        // cleanup after animation
+        setTimeout(()=>h.remove(), rand(8000,18000));
+
+        // balloon
+        const b = document.createElement('div');
+        b.className = 'balloon';
+        // random pastel color
+        const colors = [
+          'linear-gradient(180deg,#ff9db2,#ff6b9a)',
+          'linear-gradient(180deg,#ffd98f,#ff9b6b)',
+          'linear-gradient(180deg,#c9b6ff,#a07bff)',
+          'linear-gradient(180deg,#a3ffe1,#68f4be)',
+          'linear-gradient(180deg,#ffbfdc,#ff89c3)'
+        ];
+        b.style.background = colors[rand(0,colors.length-1)];
+        b.style.left = rand(4,92) + '%';
+        b.style.width = (rand(38,86)) + 'px';
+        b.style.height = (rand(48,100)) + 'px';
+        b.style.animationDuration = (rand(10,20)) + 's';
+        b.style.animationDelay = (Math.random()*1.2) + 's';
+        document.body.appendChild(b);
+        setTimeout(()=>b.remove(), rand(10000,22000));
+      }
+    }
+
+    // For accessibility: allow keyboard activation of the real button and brief focus outlines
+    choose.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        choose.click();
+      }
+    });
+  </script>
+</body>
+</html>
